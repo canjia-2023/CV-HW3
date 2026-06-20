@@ -1,0 +1,21 @@
+# Text-to-3D / DreamFusion basic dependencies
+# The full project uses third_party/threestudio/requirements.txt.
+
+torch
+torchvision
+lightning==2.0.0
+omegaconf==2.3.0
+diffusers<0.20
+transformers==4.28.1
+accelerate
+opencv-python
+tensorboard
+matplotlib
+imageio
+imageio[ffmpeg]
+trimesh[easy]
+PyMCubes
+wandb
+huggingface_hub
+safetensors
+tqdm

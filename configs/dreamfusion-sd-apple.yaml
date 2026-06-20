@@ -1,0 +1,136 @@
+name: "dreamfusion-sd-apple"
+tag: "${rmspace:${system.prompt_processor.prompt},_}"
+exp_root_dir: "outputs"
+seed: 0
+
+data_type: "random-camera-datamodule"
+data:
+  batch_size: 1
+  width: 64
+  height: 64
+  camera_distance_range: [1.5, 2.0]
+  fovy_range: [40, 70]
+  elevation_range: [-10, 45]
+  light_sample_strategy: "dreamfusion"
+  eval_camera_distance: 2.0
+  eval_fovy_deg: 70.
+  eval_height: 128
+  eval_width: 128
+
+system_type: "dreamfusion-system"
+system:
+  geometry_type: "implicit-volume"
+  geometry:
+    radius: 2.0
+    normal_type: "analytic"
+
+    density_bias: "blob_magic3d"
+    density_activation: softplus
+    density_blob_scale: 10.
+    density_blob_std: 0.5
+
+    anneal_density_blob_std_config:
+      min_anneal_step: 500
+      max_anneal_step: 2000
+      start_val: 0.5
+      end_val: 0.12
+
+    # Frequency encoding avoids tiny-cuda-nn/hashgrid build issues on Windows.
+    pos_encoding_config:
+      otype: ProgressiveBandFrequency
+      n_frequencies: 14
+      n_masking_step: 2000
+      include_xyz: true
+
+    mlp_network_config:
+      otype: VanillaMLP
+      activation: ReLU
+      output_activation: none
+      n_neurons: 64
+      n_hidden_layers: 1
+
+    isosurface_method: mc-cpu
+    isosurface_resolution: 128
+
+  material_type: "diffuse-with-point-light-material"
+  material:
+    ambient_only_steps: 1000
+    albedo_activation: sigmoid
+
+  background_type: "neural-environment-map-background"
+  background:
+    color_activation: sigmoid
+    random_aug: false
+    eval_color: [1.0, 1.0, 1.0]
+    dir_encoding_config:
+      otype: ProgressiveBandFrequency
+      n_frequencies: 4
+    mlp_network_config:
+      otype: VanillaMLP
+      activation: ReLU
+      n_neurons: 16
+      n_hidden_layers: 2
+
+  renderer_type: "nerf-volume-renderer"
+  renderer:
+    radius: ${system.geometry.radius}
+    num_samples_per_ray: 64
+
+  prompt_processor_type: "stable-diffusion-prompt-processor"
+  prompt_processor:
+    pretrained_model_name_or_path: "sd2-community/stable-diffusion-2-1"
+    prompt: "a DSLR photo of a simple red apple, round shape, single object, white background"
+
+  guidance_type: "stable-diffusion-guidance"
+  guidance:
+    pretrained_model_name_or_path: "sd2-community/stable-diffusion-2-1"
+    enable_attention_slicing: true
+    guidance_scale: 50.
+    weighting_strategy: sds
+    min_step_percent: 0.02
+    max_step_percent: 0.98
+    grad_clip: [0, 0.5, 2.0, 2000]
+
+  exporter_type: "mesh-exporter"
+  exporter:
+    fmt: obj
+    save_uv: false
+    context_type: cuda
+
+  loggers:
+    wandb:
+      enable: false
+      project: "threestudio"
+      name: None
+
+  loss:
+    lambda_sds: 1.
+    lambda_orient: [0.5, 10., 300., 2000]
+    lambda_sparsity: 3.
+    lambda_opaque: 0.2
+
+  optimizer:
+    name: Adam
+    args:
+      lr: 0.01
+      betas: [0.9, 0.99]
+      eps: 1.e-15
+    params:
+      geometry:
+        lr: 0.006
+      background:
+        lr: 0.001
+
+trainer:
+  max_steps: 3000
+  log_every_n_steps: 1
+  num_sanity_val_steps: 0
+  val_check_interval: 100
+  enable_progress_bar: true
+  precision: 16-mixed
+
+checkpoint:
+  save_last: true
+  save_top_k: 2
+  every_n_train_steps: 500
+  monitor: "train/loss_sds"

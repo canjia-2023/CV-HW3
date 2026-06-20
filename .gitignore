@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Third-party repositories
+third_party/
+
+# Data, outputs, logs
+data/
+datasets/
+output/
+outputs/
+runs/
+wandb/
+swanlab/
+tmp/
+logs/
+*.log
+
+# Model weights and checkpoints
+model_weights/
+checkpoints/
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.onnx
+
+# 3D assets and generated media/results
+*.ply
+*.obj
+*.glb
+*.blend
+*.blend1
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.png
+*.jpg
+*.jpeg
+*.tiff
+*_frames/
+frames/
+
+# Archives and local databases
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.db
+
+# Reports and LaTeX build products
+report/
+docs/
+*.pdf
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
